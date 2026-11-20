@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_ecommerces/features/ecommerce/screens/ecommerce_home_screen.dart';
 import 'package:provider/provider.dart';
 
+import '../models/menu_item.dart';
 import '../providers/menu_provider.dart';
 import '../widgets/category_chips.dart';
 import '../widgets/menu_card.dart';
@@ -9,8 +10,6 @@ import '../widgets/section_title.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
-
-  static const _red = Color(0xFFD71920);
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +35,7 @@ class _MenuView extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.home_filled),
-            tooltip: 'Show Menu',
+            tooltip: 'Home',
             onPressed: () {
               Navigator.push(
                 context,
@@ -76,7 +75,7 @@ class _MenuView extends StatelessWidget {
     );
   }
 
-  Widget _buildGrid(List items) {
+  Widget _buildGrid(List<MenuItem> items) {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -88,14 +87,7 @@ class _MenuView extends StatelessWidget {
         childAspectRatio: 0.72,
       ),
       itemBuilder: (context, index) {
-        return MenuCard(
-          item: items[index],
-          onAdd: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Added ${items[index].name}')),
-            );
-          },
-        );
+        return MenuCard(item: items[index]);
       },
     );
   }

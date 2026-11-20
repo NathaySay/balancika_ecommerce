@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/menu_item.dart';
 
@@ -15,10 +15,10 @@ class MenuCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -30,14 +30,23 @@ class MenuCard extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: 16 / 10,
-            child: Image.network(
-              item.imageUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                color: Colors.grey.shade200,
-                child: const Icon(Icons.image_not_supported_outlined),
-              ),
-            ),
+            child: item.imageUrl.startsWith('assets/')
+                ? Image.asset(
+                    item.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: Colors.grey.shade200,
+                      child: const Icon(Icons.image_not_supported_outlined),
+                    ),
+                  )
+                : Image.network(
+                    item.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: Colors.grey.shade200,
+                      child: const Icon(Icons.image_not_supported_outlined),
+                    ),
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.all(12),
@@ -47,15 +56,16 @@ class MenuCard extends StatelessWidget {
                 if (item.khmerName != null)
                   Text(
                     'ID: ${item.id}',
-                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                    style: const TextStyle(fontSize: 10, color: Colors.red),
                   ),
                 Text(
                   item.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -84,7 +94,7 @@ class MenuCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     GestureDetector(
-                      // onTap: onAdd,
+                      onTap: onAdd,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
