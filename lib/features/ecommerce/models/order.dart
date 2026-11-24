@@ -8,6 +8,12 @@ class OrderModel {
   final double totalAmount;
   final OrderStatus status;
   final DateTime createdAt;
+  final String? deliveryAddress;
+  final String? contactPhone;
+  final String? orderType;
+  final String? scheduledFor;
+  final String? notes;
+  final String? paymentMethod;
 
   OrderModel({
     required this.id,
@@ -15,5 +21,11 @@ class OrderModel {
     required this.totalAmount,
     required this.status,
     required this.createdAt,
+    this.deliveryAddress,
+    this.contactPhone,
+    this.orderType,
+    this.scheduledFor,
+    this.notes,
+    this.paymentMethod,
   });
 }

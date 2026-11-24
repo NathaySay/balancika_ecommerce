@@ -1,4 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/address.dart';
+import '../providers/address_provider.dart';
+import '../providers/order_provider.dart';
+import '../providers/cart_provider.dart';
+import '../widgets/location_picker_sheet.dart';
+import 'order_tracking_screen.dart';
 
 enum OrderType {
   delivery('Delivery', Icons.delivery_dining_outlined),
@@ -34,42 +42,32 @@ class CheckoutLine {
   double get total => unitPrice * quantity;
 }
 
-class CheckoutScreen extends StatefulWidget {
+class CheckoutScreen extends ConsumerStatefulWidget {
   final List<CheckoutLine> lines;
 
   const CheckoutScreen({super.key, required this.lines});
 
   @override
-  State<CheckoutScreen> createState() => _CheckoutScreenState();
+  ConsumerState<CheckoutScreen> createState() => _CheckoutScreenState();
 }
 
-class _CheckoutScreenState extends State<CheckoutScreen> {
+class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   static const _ink = Color(0xFF20231F);
   static const _muted = Color(0xFF777B74);
   static const _accent = Color(0xFF55745B);
   static const _background = Color(0xFFF7F7F2);
   static const _deliveryFee = 3.00;
 
-  // Replace with addresses loaded from the user's account.
-  static const _savedAddresses = [
-    'Home · 12 Riverside Ave, Apt 4B',
-    'Office · 45 Market St, Floor 3',
-  ];
-
   final _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController();
-  final _newAddressController = TextEditingController();
+  final _phoneController = TextEditingController(text: '012 345 6789');
   final _notesController = TextEditingController();
 
-  OrderType _orderType = OrderType.pickup;
-  int _addressIndex = 0; // equals _savedAddresses.length for a new address
+  OrderType _orderType = OrderType.delivery;
   bool _asap = true;
   TimeOfDay? _scheduledTime;
   PaymentMethod _payment = PaymentMethod.cash;
 
-  bool get _isNewAddress => _addressIndex == _savedAddresses.length;
   bool get _isDelivery => _orderType == OrderType.delivery;
-
   double get _subtotal => widget.lines.fold(0.0, (sum, l) => sum + l.total);
   double get _deliveryCharge => _isDelivery ? _deliveryFee : 0;
   double get _total => _subtotal + _deliveryCharge;
@@ -77,7 +75,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   void dispose() {
     _phoneController.dispose();
-    _newAddressController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -92,6 +89,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
+  Future<void> _openLocationPicker({AddressModel? editAddress}) async {
+    final result = await LocationPickerSheet.show(
+      context,
+      initialAddress: editAddress,
+    );
+    if (result != null) {
+      ref.read(selectedAddressIdProvider.notifier).state = result.id;
+    }
+  }
+
   void _placeOrder() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -100,35 +107,44 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
-    final address = !_isDelivery
-        ? null
-        : _isNewAddress
-        ? _newAddressController.text.trim()
-        : _savedAddresses[_addressIndex];
+    final selectedAddress = ref.read(selectedAddressProvider);
+    if (_isDelivery && selectedAddress == null) {
+      _showMessage('Please select a delivery location.');
+      return;
+    }
 
-    // Send this payload to your backend here.
-    final order = {
-      'type': _orderType.name,
-      'address': address,
-      'phone': _phoneController.text.trim(),
-      'scheduledFor': _asap ? 'ASAP' : _scheduledTime?.format(context),
-      'notes': _notesController.text.trim(),
-      'payment': _payment.name,
-      'total': _total,
-      'items': [
-        for (final l in widget.lines)
-          {'name': l.name, 'quantity': l.quantity, 'total': l.total},
-      ],
-    };
-    debugPrint('Order placed: $order');
+    final deliveryAddressText = !_isDelivery
+        ? null
+        : selectedAddress?.fullAddress;
+
+    final cartItems = ref.read(cartProvider);
+
+    final order = ref.read(orderProvider.notifier).placeOrder(
+          cartItems: cartItems,
+          total: _total,
+          deliveryAddress: deliveryAddressText,
+          contactPhone: _phoneController.text.trim(),
+          orderType: _orderType.label,
+          scheduledFor: _asap ? 'ASAP' : _scheduledTime?.format(context),
+          notes: _notesController.text.trim(),
+          paymentMethod: _payment.label,
+        );
+
+    ref.read(cartProvider.notifier).clear();
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Order placed. Enjoy your meal!'),
+        content: Text('Order placed successfully!'),
         behavior: SnackBarBehavior.floating,
       ),
     );
-    Navigator.pop(context, true);
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => OrderTrackingScreen(orderId: order.id),
+      ),
+    );
   }
 
   void _showMessage(String text) {
@@ -141,6 +157,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final savedAddresses = ref.watch(savedAddressesProvider);
+    final selectedAddress = ref.watch(selectedAddressProvider);
+
     return Scaffold(
       backgroundColor: _background,
       appBar: AppBar(
@@ -155,6 +174,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
+            // Order Type Section
             _section(
               'Order type',
               SizedBox(
@@ -176,67 +196,197 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
 
+            // Delivery Address / Location Feature Section
             if (_isDelivery)
               _section(
-                'Delivery address',
+                'Delivery Location',
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (var i = 0; i < _savedAddresses.length; i++)
-                          ChoiceChip(
-                            label: Text(_savedAddresses[i]),
-                            selected: _addressIndex == i,
-                            onSelected: (_) =>
-                                setState(() => _addressIndex = i),
-                            selectedColor: _accent,
-                            labelStyle: TextStyle(
-                              color: _addressIndex == i ? Colors.white : _ink,
-                              fontSize: 12,
+                    // Address Choice Chips
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final addr in savedAddresses) ...[
+                            ChoiceChip(
+                              label: Text('${addr.label} · ${addr.district}'),
+                              selected: selectedAddress?.id == addr.id,
+                              onSelected: (_) => ref
+                                  .read(selectedAddressIdProvider.notifier)
+                                  .state = addr.id,
+                              selectedColor: _accent,
+                              labelStyle: TextStyle(
+                                color: selectedAddress?.id == addr.id
+                                    ? Colors.white
+                                    : _ink,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              backgroundColor: _background,
+                              side: BorderSide.none,
+                              showCheckmark: false,
                             ),
-                            backgroundColor: _background,
+                            const SizedBox(width: 8),
+                          ],
+                          ActionChip(
+                            avatar: const Icon(
+                              Icons.add_location_alt_outlined,
+                              size: 16,
+                              color: _accent,
+                            ),
+                            label: const Text('+ Pick on Map'),
+                            onPressed: () => _openLocationPicker(),
+                            backgroundColor: const Color(0xFFE7EDE5),
+                            labelStyle: const TextStyle(
+                              color: _accent,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
                             side: BorderSide.none,
-                            showCheckmark: false,
                           ),
-                        ChoiceChip(
-                          label: const Text('+ New address'),
-                          selected: _isNewAddress,
-                          onSelected: (_) => setState(
-                            () => _addressIndex = _savedAddresses.length,
-                          ),
-                          selectedColor: _accent,
-                          labelStyle: TextStyle(
-                            color: _isNewAddress ? Colors.white : _ink,
-                            fontSize: 12,
-                          ),
-                          backgroundColor: _background,
-                          side: BorderSide.none,
-                          showCheckmark: false,
-                        ),
-                      ],
-                    ),
-                    if (_isNewAddress) ...[
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: _newAddressController,
-                        maxLines: 2,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: _inputDecoration(
-                          'Street, building, apartment, city',
-                        ),
-                        validator: (value) =>
-                            (value == null || value.trim().isEmpty)
-                            ? 'Enter your delivery address'
-                            : null,
+                        ],
                       ),
-                    ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Active Selected Address Details Card
+                    if (selectedAddress != null)
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F0),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFDCE4DB)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: _accent,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(
+                                    Icons.location_on,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            selectedAddress.label,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14,
+                                              color: _ink,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              '${selectedAddress.latitude.toStringAsFixed(4)}° N, ${selectedAddress.longitude.toStringAsFixed(4)}° E',
+                                              style: const TextStyle(
+                                                fontSize: 10,
+                                                color: _muted,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        selectedAddress.streetAddress,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: _ink,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${selectedAddress.district}, ${selectedAddress.city}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: _muted,
+                                        ),
+                                      ),
+                                      if (selectedAddress
+                                              .apartmentDetails !=
+                                          null)
+                                        Text(
+                                          selectedAddress.apartmentDetails!,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: _accent,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Divider(height: 18),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                TextButton.icon(
+                                  onPressed: () => _openLocationPicker(
+                                    editAddress: selectedAddress,
+                                  ),
+                                  icon: const Icon(Icons.edit_location_alt,
+                                      size: 16),
+                                  label: const Text(
+                                    'Adjust Location / Details',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: _accent,
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () => _openLocationPicker(),
+                                  icon: const Icon(Icons.map, size: 16),
+                                  label: const Text(
+                                    'Change Location',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: _accent,
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
 
+            // Contact Phone Section
             _section(
               'Contact phone',
               TextFormField(
@@ -252,6 +402,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
 
+            // When / Scheduled Time
             _section(
               'When',
               Column(
@@ -306,6 +457,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
 
+            // Notes
             _section(
               'Order notes',
               TextField(
@@ -318,6 +470,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
 
+            // Payment Method
             _section(
               'Payment method',
               SizedBox(
@@ -338,6 +491,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
 
+            // Summary Section
             _section(
               'Summary',
               Column(
@@ -369,6 +523,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 style: FilledButton.styleFrom(
                   backgroundColor: _accent,
                   padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
                 onPressed: _placeOrder,
                 child: Text('Place order · \$${_total.toStringAsFixed(2)}'),
@@ -381,12 +538,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   ButtonStyle get _segmentStyle => SegmentedButton.styleFrom(
-    selectedBackgroundColor: _accent,
-    selectedForegroundColor: Colors.white,
-    foregroundColor: _ink,
-    side: BorderSide.none,
-    backgroundColor: Colors.white,
-  );
+        selectedBackgroundColor: _accent,
+        selectedForegroundColor: Colors.white,
+        foregroundColor: _ink,
+        side: BorderSide.none,
+        backgroundColor: Colors.white,
+      );
 
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(

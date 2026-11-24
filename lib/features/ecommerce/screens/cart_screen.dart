@@ -95,18 +95,24 @@ class CartScreen extends ConsumerWidget {
                         width: double.infinity,
                         child: FilledButton(
                           onPressed: () {
-                            ref
-                                .read(orderProvider.notifier)
-                                .placeOrder(cartItems, totalPrice);
-                            ref.read(cartProvider.notifier).clear();
-                            Navigator.pushReplacement(
+                            Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => const CheckoutScreen(lines: []),
+                                builder: (_) => CheckoutScreen(
+                                  lines: cartItems
+                                      .map(
+                                        (ci) => CheckoutLine(
+                                          name: ci.item.name,
+                                          unitPrice: ci.item.price,
+                                          quantity: ci.quantity,
+                                        ),
+                                      )
+                                      .toList(),
+                                ),
                               ),
                             );
                           },
-                          child: const Text('Checkout'),
+                          child: const Text('Proceed to Checkout'),
                         ),
                       ),
                     ],
