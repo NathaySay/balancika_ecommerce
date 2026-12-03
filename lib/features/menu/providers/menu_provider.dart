@@ -15,13 +15,19 @@ class MenuProvider extends ChangeNotifier {
   List<MenuItem> menuItems = [];
   String selectedCategoryId = 'main';
   bool isLoading = true;
+  String? errorMessage;
 
   Future<void> Load() async {
     isLoading = true;
+    errorMessage = null;
     notifyListeners();
 
-    categories = await _services.fetchCategories();
-    menuItems = await _services.fetchMenuItems();
+    try {
+      categories = await _services.fetchCategories();
+      menuItems = await _services.fetchMenuItems();
+    } catch (error) {
+      errorMessage = error.toString();
+    }
 
     isLoading = false;
     notifyListeners();
@@ -34,10 +40,17 @@ class MenuProvider extends ChangeNotifier {
 
   List<MapEntry<MenuCategory, List<MenuItem>>> get groupedItems {
     return categories
+        .where((category) => category.id != 'all')
         .map(
-          (c) => MapEntry(
-            c,
-            menuItems.where((i) => i.categoryId == c.id).toList(),
+          (category) => MapEntry(
+            category,
+            menuItems.where((item) {
+              final itemCategory = item.category.toLowerCase();
+              final categoryName = category.name.toLowerCase();
+              return item.categoryId == category.id ||
+                  itemCategory == category.id.toLowerCase() ||
+                  itemCategory == categoryName;
+            }).toList(),
           ),
         )
         .where((e) => e.value.isNotEmpty)

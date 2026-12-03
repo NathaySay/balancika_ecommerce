@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_ecommerces/features/ecommerce/screens/ecommerce_home_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../models/menu_item.dart';
@@ -39,7 +38,7 @@ class _MenuView extends StatelessWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const EcommerceHomeScreen()),
+                MaterialPageRoute(builder: (_) => const MenuScreen()),
               );
             },
           ),
@@ -47,6 +46,23 @@ class _MenuView extends StatelessWidget {
       ),
       body: provider.isLoading
           ? const Center(child: CircularProgressIndicator())
+          : provider.errorMessage != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Could not load menu: ${provider.errorMessage}'),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () => provider.Load(),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            )
           : Column(
               children: [
                 const Divider(height: 1),
@@ -58,17 +74,19 @@ class _MenuView extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    children: [
-                      for (final entry in provider.groupedItems) ...[
-                        const SizedBox(height: 12),
-                        SectionTitle(title: entry.key.name),
-                        const SizedBox(height: 16),
-                        _buildGrid(entry.value),
-                      ],
-                    ],
-                  ),
+                  child: provider.groupedItems.isEmpty
+                      ? const Center(child: Text('No menu items found.'))
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          children: [
+                            for (final entry in provider.groupedItems) ...[
+                              const SizedBox(height: 12),
+                              SectionTitle(title: entry.key.name),
+                              const SizedBox(height: 16),
+                              _buildGrid(entry.value),
+                            ],
+                          ],
+                        ),
                 ),
               ],
             ),

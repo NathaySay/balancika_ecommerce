@@ -1,8 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// import 'package:my_ecommerces/features/menu/screens/menu_screen.dart';
-import 'features/ecommerce/screens/menu_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:my_ecommerces/features/menu/screens/menu_screen.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));

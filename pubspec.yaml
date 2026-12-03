@@ -11,6 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
   provider: ^5.0.0
+  http: ^1.2.0
+  decimal: ^3.0.2
 
   flutter_riverpod: ^2.5.1
 
