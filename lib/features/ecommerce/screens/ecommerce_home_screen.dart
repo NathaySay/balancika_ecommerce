@@ -36,17 +36,15 @@ class _EcommerceHomeScreenState extends State<EcommerceHomeScreen> {
       name: 'Amok Trey',
       imageUrl: 'assets/images/fish-amok.jpg',
       category: 'Soups',
-      description:
-          'Steamed fish curry in coconut milk with kroeung, gently cooked in banana leaves and crowned with silky coconut cream.',
-      price: 8.75,
+      description: 'Steamed fish curry in coconut milk with kroeung, gently cooked in banana leaves and crowned with silky coconut cream.',
+      price: 2.75,
       tag: 'NATIONAL DISH',
     ),
     _MenuItem(
       name: 'Beef Lok Lak',
       imageUrl: 'assets/images/beef-lok-lak.jpg',
       category: 'Grilled',
-      description:
-          'Wok-seared beef cubes marinated in oyster sauce and Kampot pepper, served with fresh lettuce, tomato and lime dipping sauce.',
+      description: 'Wok-seared beef cubes marinated in oyster sauce and Kampot pepper, served with fresh lettuce, tomato and lime dipping sauce.',
       price: 10.00,
       tag: 'BESTSELLER',
     ),
@@ -54,8 +52,7 @@ class _EcommerceHomeScreenState extends State<EcommerceHomeScreen> {
       name: 'Bai Sach Chrouk',
       imageUrl: 'assets/images/bai-sach-chrouk.jpg',
       category: 'Rice & Bowls',
-      description:
-          'Thinly sliced pork marinated in garlic and coconut milk, grilled over charcoal and served over broken rice.',
+      description: 'Thinly sliced pork marinated in garlic and coconut milk, grilled over charcoal and served over broken rice.',
       price: 6.25,
       tag: 'BREAKFAST CLASSIC',
     ),
@@ -63,8 +60,7 @@ class _EcommerceHomeScreenState extends State<EcommerceHomeScreen> {
       name: 'Kuy Teav',
       imageUrl: 'assets/images/kuy-teav.jpg',
       category: 'Noodles',
-      description:
-          'Clear rice-noodle soup with slow-simmered pork bone broth, sliced pork, shrimp and beef balls.',
+      description: 'Clear rice-noodle soup with slow-simmered pork bone broth, sliced pork, shrimp and beef balls.',
       price: 5.00,
       tag: 'FAN FAVORITE',
     ),
@@ -72,8 +68,7 @@ class _EcommerceHomeScreenState extends State<EcommerceHomeScreen> {
       name: 'Num Banh Chok',
       imageUrl: 'assets/images/num-banh-chok.jpg',
       category: 'Noodles',
-      description:
-          'Fresh rice noodles topped with a fragrant fish curry gravy, crisp banana blossom, cucumber and fresh herbs.',
+      description: 'Fresh rice noodles topped with a fragrant fish curry gravy, crisp banana blossom, cucumber and fresh herbs.',
       price: 5.50,
       tag: "GRANDMA'S RECIPE",
     ),
@@ -81,16 +76,14 @@ class _EcommerceHomeScreenState extends State<EcommerceHomeScreen> {
       name: 'Sach Moan Cha Kroeung',
       imageUrl: 'assets/images/sach-moan-cha-kroeung.jpg',
       category: 'Grilled',
-      description:
-          'Sliced chicken stir-fried with lemongrass–kroeung paste, bell peppers and fresh basil.',
+      description: 'Sliced chicken stir-fried with lemongrass–kroeung paste, bell peppers and fresh basil.',
       price: 7.50,
     ),
     _MenuItem(
       name: 'Somlar Kako',
       imageUrl: 'assets/images/somlar-kako.jpg',
       category: 'Veggies',
-      description:
-          'A traditional sweet-and-sour soup with young tamarind leaves, pumpkin, yardlong beans and glutinous rice dumplings.',
+      description: 'A traditional sweet-and-sour soup with young tamarind leaves, pumpkin, yardlong beans and glutinous rice dumplings.',
       price: 6.25,
       tag: 'TRADITIONAL',
     ),
@@ -98,8 +91,7 @@ class _EcommerceHomeScreenState extends State<EcommerceHomeScreen> {
       name: 'Kafe Dodob',
       imageUrl: 'assets/images/kafe-dobob.jpg',
       category: 'Drinks',
-      description:
-          'Slow-dripped Cambodian iced coffee, brewed dark and strong, poured over condensed milk and ice.',
+      description: 'Slow-dripped Cambodian iced coffee, brewed dark and strong, poured over condensed milk and ice.',
       price: 2.50,
       tag: 'REFRESHING',
     ),
@@ -107,8 +99,7 @@ class _EcommerceHomeScreenState extends State<EcommerceHomeScreen> {
       name: 'Tek Kompi',
       imageUrl: 'assets/images/tek-kompi.jpg',
       category: 'Drinks',
-      description:
-          'Chilled iced tea with a squeeze of lime — light, crisp and refreshing.',
+      description: 'Chilled iced tea with a squeeze of lime — light, crisp and refreshing.',
       price: 2.00,
       tag: 'NEW',
     ),
@@ -116,8 +107,7 @@ class _EcommerceHomeScreenState extends State<EcommerceHomeScreen> {
       name: 'Pisang Avey',
       imageUrl: 'assets/images/pisang-avey.jpg',
       category: 'Sweets',
-      description:
-          'Crispy fried banana fritters drizzled with palm sugar caramel and topped with a scoop of vanilla ice cream.',
+      description: 'Crispy fried banana fritters drizzled with palm sugar caramel and topped with a scoop of vanilla ice cream.',
       price: 3.00,
       tag: 'SWEET',
     ),

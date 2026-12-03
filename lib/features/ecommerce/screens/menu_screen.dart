@@ -6,6 +6,7 @@ import '../providers/cart_provider.dart';
 import '../models/cart_item.dart';
 import '../widgets/menu_item_grid_card.dart';
 import 'cart_screen.dart';
+import 'item_detail_screen.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});
@@ -119,6 +120,14 @@ class MenuScreen extends ConsumerWidget {
                             ref.read(cartProvider.notifier).addItem(item),
                         onRemove: () =>
                             ref.read(cartProvider.notifier).removeItem(item),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ItemDetailScreen(item: item),
+                            ),
+                          );
+                        },
                       );
                     },
                   ),
