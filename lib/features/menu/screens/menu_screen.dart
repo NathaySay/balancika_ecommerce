@@ -56,7 +56,7 @@ class _MenuView extends StatelessWidget {
                     Text('Could not load menu: ${provider.errorMessage}'),
                     const SizedBox(height: 12),
                     ElevatedButton(
-                      onPressed: () => provider.Load(),
+                      onPressed: () => provider.load(),
                       child: const Text('Retry'),
                     ),
                   ],

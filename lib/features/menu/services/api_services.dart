@@ -6,7 +6,8 @@ import 'package:my_ecommerces/features/menu/models/menu_item.dart';
 class ApiServices {
   static const defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.123.105:8080/api/menu-items',
+    defaultValue: 'http://192.168.123.122:8080/api/menu-items',
+    // defaultValue: 'http://10.10.1.1:8080/api/menu-items',
   );
 
   ApiServices({http.Client? client, this.baseUrl = defaultBaseUrl})

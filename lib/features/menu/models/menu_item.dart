@@ -35,7 +35,8 @@ class MenuItem {
       name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
       category: json['category'] as String? ?? '',
-      prices: ((json['prices'] ?? json['priceUsd']) as num?)?.toDouble() ?? 6,
+      // follows API 'price' field
+      prices: (json['price'] as num?)?.toDouble() ?? 0,
       available: json['available'] as bool? ?? true,
       khmerName: json['khmerName'] as String?,
       subtitle: json['subtitle'] as String?,
@@ -51,7 +52,7 @@ class MenuItem {
     'name': name,
     'description': description,
     'category': category,
-    'prices': prices,
+    'price': prices,
     'available': available,
     if (khmerName != null) 'khmerName': khmerName,
     if (subtitle != null) 'subtitle': subtitle,

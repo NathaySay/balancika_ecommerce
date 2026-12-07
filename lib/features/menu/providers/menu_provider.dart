@@ -1,4 +1,4 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:my_ecommerces/features/menu/models/category.dart';
 import 'package:my_ecommerces/features/menu/models/menu_item.dart';
 import 'package:my_ecommerces/features/menu/services/menu_services.dart';
@@ -8,16 +8,16 @@ class MenuProvider extends ChangeNotifier {
 
   MenuProvider({MenuServices? services})
     : _services = services ?? MenuServices() {
-    Load();
+    load();
   }
 
   List<MenuCategory> categories = [];
   List<MenuItem> menuItems = [];
-  String selectedCategoryId = 'main';
+  String selectedCategoryId = 'all';
   bool isLoading = true;
   String? errorMessage;
 
-  Future<void> Load() async {
+  Future<void> load() async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
@@ -39,21 +39,38 @@ class MenuProvider extends ChangeNotifier {
   }
 
   List<MapEntry<MenuCategory, List<MenuItem>>> get groupedItems {
-    return categories
-        .where((category) => category.id != 'all')
+    final targetCategories = selectedCategoryId == 'all'
+        ? categories.where((category) => category.id != 'all')
+        : categories.where((category) => category.id == selectedCategoryId);
+
+    return targetCategories
         .map(
           (category) => MapEntry(
             category,
-            menuItems.where((item) {
-              final itemCategory = item.category.toLowerCase();
-              final categoryName = category.name.toLowerCase();
-              return item.categoryId == category.id ||
-                  itemCategory == category.id.toLowerCase() ||
-                  itemCategory == categoryName;
-            }).toList(),
+            menuItems
+                .where((item) => _itemMatchesCategory(item, category))
+                .toList(),
           ),
         )
         .where((e) => e.value.isNotEmpty)
         .toList();
+  }
+
+  bool _itemMatchesCategory(MenuItem item, MenuCategory category) {
+    if (item.categoryId != null &&
+        item.categoryId!.toLowerCase() == category.id.toLowerCase()) {
+      return true;
+    }
+    final itemCategory = item.category.toLowerCase().trim();
+    final categoryId = category.id.toLowerCase().trim();
+    final categoryName = category.name.toLowerCase().trim();
+
+    if (itemCategory.isEmpty) return false;
+
+    return itemCategory == categoryId ||
+        itemCategory == categoryName ||
+        itemCategory.contains(categoryId) ||
+        categoryName.contains(itemCategory) ||
+        categoryId.contains(itemCategory);
   }
 }
