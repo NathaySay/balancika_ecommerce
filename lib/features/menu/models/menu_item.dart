@@ -1,5 +1,3 @@
-import 'package:decimal/decimal.dart';
-
 class MenuItem {
   final String id;
   final String name;
@@ -7,6 +5,11 @@ class MenuItem {
   final String category;
   final double prices;
   final bool available;
+  final String ingredients;
+  final int preparationTimes;
+  final double weightGrams;
+  final int spicyLevels;
+  final bool vegetarian;
   final String? khmerName;
   final String? subtitle;
   final String? imageUrl;
@@ -21,6 +24,11 @@ class MenuItem {
     this.category = '',
     this.prices = 0,
     this.available = true,
+    this.ingredients = '',
+    this.preparationTimes = 0,
+    this.weightGrams = 0.00,
+    this.spicyLevels = 0,
+    this.vegetarian = false,
     this.khmerName,
     this.subtitle,
     this.imageUrl,
@@ -38,6 +46,17 @@ class MenuItem {
       // follows API 'price' field
       prices: (json['price'] as num?)?.toDouble() ?? 0,
       available: json['available'] as bool? ?? true,
+      ingredients: json['ingredients'] as String? ?? '',
+      preparationTimes:
+          (json['preparationTimes'] ?? json['preparationTime'] as num?)
+              ?.toInt() ??
+          0,
+      weightGrams:
+          (json['weightGrams'] ?? json['weightGram'] as num?)?.toDouble() ??
+          0.00,
+      spicyLevels:
+          (json['spicyLevels'] ?? json['spicyLevel'] as num?)?.toInt() ?? 0,
+      vegetarian: json['vegetarian'] as bool? ?? false,
       khmerName: json['khmerName'] as String?,
       subtitle: json['subtitle'] as String?,
       imageUrl: json['imageUrl'] as String?,
@@ -54,6 +73,12 @@ class MenuItem {
     'category': category,
     'price': prices,
     'available': available,
+    'ingredients': ingredients,
+    'preparationTimes': preparationTimes,
+    'weightGrams': weightGrams,
+    'spicyLevels': spicyLevels,
+    'vegetarian': vegetarian,
+
     if (khmerName != null) 'khmerName': khmerName,
     if (subtitle != null) 'subtitle': subtitle,
     if (imageUrl != null) 'imageUrl': imageUrl,
