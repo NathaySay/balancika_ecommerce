@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:my_ecommerces/features/ecommerce/screens/menu_screen.dart';
 
 import '../providers/order_provider.dart';
 
@@ -17,7 +18,8 @@ class OrderTrackingScreen extends ConsumerWidget {
     final orders = ref.watch(orderProvider);
     final order = orders.firstWhere(
       (o) => o.id == orderId,
-      orElse: () => orders.isNotEmpty ? orders.first : throw Exception('Order not found'),
+      orElse: () =>
+          orders.isNotEmpty ? orders.first : throw Exception('Order not found'),
     );
 
     return Scaffold(
@@ -35,10 +37,8 @@ class OrderTrackingScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(
               'Order Placed Successfully!',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: _ink,
-                  ),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.bold, color: _ink),
             ),
             const SizedBox(height: 4),
             Text(
@@ -156,8 +156,12 @@ class OrderTrackingScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                onPressed: () =>
-                    Navigator.popUntil(context, (route) => route.isFirst),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const MenuScreenEcommerce(),
+                  ),
+                ),
                 child: const Text(
                   'Back to Menu',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),

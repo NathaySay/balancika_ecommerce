@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_ecommerces/features/ecommerce/screens/menu_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../models/menu_item.dart';
@@ -38,7 +39,7 @@ class _MenuView extends StatelessWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const MenuScreen()),
+                MaterialPageRoute(builder: (_) => const MenuScreenEcommerce()),
               );
             },
           ),

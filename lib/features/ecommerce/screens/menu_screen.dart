@@ -1,15 +1,15 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../providers/menu_provider.dart';
-import '../providers/cart_provider.dart';
 import '../models/cart_item.dart';
+import '../providers/cart_provider.dart';
+import '../providers/menu_provider.dart';
 import '../widgets/menu_item_grid_card.dart';
 import 'cart_screen.dart';
 import 'item_detail_screen.dart';
 
-class MenuScreen extends ConsumerWidget {
-  const MenuScreen({super.key});
+class MenuScreenEcommerce extends ConsumerWidget {
+  const MenuScreenEcommerce({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
