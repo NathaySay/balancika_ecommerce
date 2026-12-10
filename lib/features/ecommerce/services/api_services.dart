@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:my_ecommerces/features/menu/models/menu_item.dart';
+
+import '../models/menu_item.dart';
 
 class ApiServices {
   static const defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.123.123:8080/api/items-menu',
+    defaultValue: 'http://192.168.123.123:8080/api/menu-items',
     // defaultValue: 'http://10.10.1.1:8080/api/menu-items',
   );
 
@@ -16,13 +17,13 @@ class ApiServices {
   final http.Client _client;
   final String baseUrl;
 
-  Future<List<MenuItem>> fetchMenuItems() async {
+  Future<List<MenuItemModel>> fetchMenuItems() async {
     final response = await _client.get(Uri.parse(baseUrl));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as List<dynamic>;
       return data
-          .map((json) => MenuItem.fromJson(json as Map<String, dynamic>))
+          .map((json) => MenuItemModel.fromJson(json as Map<String, dynamic>))
           .toList();
     }
 
@@ -31,7 +32,7 @@ class ApiServices {
     );
   }
 
-  Future<MenuItem> createMenuItem(MenuItem item) async {
+  Future<MenuItemModel> createMenuItem(MenuItemModel item) async {
     final response = await _client.post(
       Uri.parse(baseUrl),
       headers: {'Content-Type': 'application/json'},
@@ -39,7 +40,7 @@ class ApiServices {
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      return MenuItem.fromJson(
+      return MenuItemModel.fromJson(
         jsonDecode(response.body) as Map<String, dynamic>,
       );
     }

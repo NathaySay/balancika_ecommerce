@@ -14,7 +14,8 @@ class MenuCard extends StatelessWidget {
     final imageUrl = item.imageUrl;
 
     return InkWell(
-      onTap: onTap ??
+      onTap:
+          onTap ??
           () {
             Navigator.push(
               context,
@@ -67,7 +68,7 @@ class MenuCard extends StatelessWidget {
                   Text(
                     '\$${price.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      color: Colors.orange,
+                      color: Colors.red,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

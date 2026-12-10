@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/menu_item.dart';
 import '../providers/cart_provider.dart';
@@ -27,7 +27,9 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cartItems = ref.read(cartProvider);
-      final existingIndex = cartItems.indexWhere((ci) => ci.item.id == widget.item.id);
+      final existingIndex = cartItems.indexWhere(
+        (ci) => ci.item.id == widget.item.id,
+      );
       if (existingIndex >= 0 && cartItems[existingIndex].quantity > 0) {
         setState(() {
           _quantity = cartItems[existingIndex].quantity;
@@ -53,8 +55,12 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
   void _addToCart() {
     final cartNotifier = ref.read(cartProvider.notifier);
     final cartItems = ref.read(cartProvider);
-    final existingIndex = cartItems.indexWhere((ci) => ci.item.id == widget.item.id);
-    final currentQty = existingIndex >= 0 ? cartItems[existingIndex].quantity : 0;
+    final existingIndex = cartItems.indexWhere(
+      (ci) => ci.item.id == widget.item.id,
+    );
+    final currentQty = existingIndex >= 0
+        ? cartItems[existingIndex].quantity
+        : 0;
 
     if (currentQty < _quantity) {
       for (int i = 0; i < (_quantity - currentQty); i++) {
@@ -108,7 +114,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
               child: CircleAvatar(
                 backgroundColor: Colors.black.withValues(alpha: 0.4),
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ),
@@ -133,14 +143,22 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(top: 8.0, bottom: 8.0, right: 16.0),
+                padding: const EdgeInsets.only(
+                  top: 8.0,
+                  bottom: 8.0,
+                  right: 16.0,
+                ),
                 child: CircleAvatar(
                   backgroundColor: Colors.black.withValues(alpha: 0.4),
                   child: IconButton(
                     icon: Badge(
                       isLabelVisible: totalCount > 0,
                       label: Text('$totalCount'),
-                      child: const Icon(Icons.shopping_cart_outlined, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.shopping_cart_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                     onPressed: () {
                       Navigator.push(
@@ -162,7 +180,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Container(
                             color: Colors.grey[200],
-                            child: const Icon(Icons.restaurant, size: 60, color: Colors.grey),
+                            child: const Icon(
+                              Icons.restaurant,
+                              size: 60,
+                              color: Colors.grey,
+                            ),
                           ),
                         )
                       : Image.network(
@@ -170,7 +192,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Container(
                             color: Colors.grey[200],
-                            child: const Icon(Icons.restaurant, size: 60, color: Colors.grey),
+                            child: const Icon(
+                              Icons.restaurant,
+                              size: 60,
+                              color: Colors.grey,
+                            ),
                           ),
                         ),
                   DecoratedBox(
@@ -205,9 +231,13 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      if (widget.item.tag != null)
+                      if (widget.item.tag != null &&
+                          widget.item.tag!.isNotEmpty)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFE7EDE5),
                             borderRadius: BorderRadius.circular(12),
@@ -223,7 +253,10 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                           ),
                         ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.amber.shade50,
                           borderRadius: BorderRadius.circular(10),
@@ -232,7 +265,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.star, color: Colors.amber, size: 16),
+                            const Icon(
+                              Icons.star,
+                              color: Colors.amber,
+                              size: 16,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               '${widget.item.rating}',
@@ -265,6 +302,51 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                       color: _accentColor,
                     ),
                   ),
+                  if (widget.item.preparationTime > 0 ||
+                      widget.item.weightGrams > 0) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        if (widget.item.preparationTime > 0)
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.timer_outlined,
+                                size: 16,
+                                color: _accentColor,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${widget.item.preparationTime} mins',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                            ],
+                          ),
+                        if (widget.item.weightGrams > 0)
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.scale_outlined,
+                                size: 16,
+                                color: _accentColor,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${widget.item.weightGrams.toStringAsFixed(0)}g',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   const Divider(height: 1, color: Color(0xFFE0E0E0)),
                   const SizedBox(height: 16),
@@ -285,6 +367,26 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                       color: Colors.grey[700],
                     ),
                   ),
+                  if (widget.item.ingredients.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Ingredients',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: _darkText,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.item.ingredients,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -317,7 +419,9 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                               onPressed: _quantity > 1 ? _decrement : null,
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                               child: Text(
                                 '$_quantity',
                                 style: const TextStyle(

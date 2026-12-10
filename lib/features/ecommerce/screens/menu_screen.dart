@@ -13,7 +13,7 @@ class MenuScreenEcommerce extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final items = ref.watch(filteredMenuItemsProvider);
+    final itemsAsync = ref.watch(filteredMenuItemsProvider);
     final selectedCategory = ref.watch(selectedCategoryProvider);
     final cartItems = ref.watch(cartProvider);
     final totalCount = ref.watch(cartProvider.notifier).totalCount;
@@ -51,6 +51,7 @@ class MenuScreenEcommerce extends ConsumerWidget {
         ],
       ),
       body: Column(
+        spacing: 20,
         children: [
           Padding(
             padding: const EdgeInsets.all(16.0),
@@ -95,42 +96,75 @@ class MenuScreenEcommerce extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           Expanded(
-            child: items.isEmpty
-                ? const Center(child: Text('No items found'))
-                : GridView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 0.72,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                        ),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      final cartItem = cartItems.firstWhere(
-                        (ci) => ci.item.id == item.id,
-                        orElse: () => CartItemModel(item: item, quantity: 0),
-                      );
-                      return MenuItemGridCard(
-                        item: item,
-                        quantity: cartItem.quantity,
-                        onAdd: () =>
-                            ref.read(cartProvider.notifier).addItem(item),
-                        onRemove: () =>
-                            ref.read(cartProvider.notifier).removeItem(item),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ItemDetailScreen(item: item),
-                            ),
-                          );
-                        },
-                      );
-                    },
+            child: itemsAsync.when(
+              data: (items) {
+                if (items.isEmpty) {
+                  return const Center(child: Text('No items found'));
+                }
+                return GridView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.72,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
                   ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final cartItem = cartItems.firstWhere(
+                      (ci) => ci.item.id == item.id,
+                      orElse: () => CartItemModel(item: item, quantity: 0),
+                    );
+                    return MenuItemGridCard(
+                      item: item,
+                      quantity: cartItem.quantity,
+                      onAdd: () =>
+                          ref.read(cartProvider.notifier).addItem(item),
+                      onRemove: () =>
+                          ref.read(cartProvider.notifier).removeItem(item),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ItemDetailScreen(item: item),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: Color(0xFF55745B)),
+              ),
+              error: (err, stack) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Failed to load menu: $err',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () {
+                          ref.invalidate(rawMenuItemsProvider);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF55745B),
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
